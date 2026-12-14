@@ -1,1 +1,495 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySprint — Smart Study Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-800">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 mb-2">
+          <span>StudySprint</span>
+          <span>•</span>
+          <span>Smart Study Planner</span>
+        </div>
+        <h1 class="text-3xl font-bold tracking-tight text-white">StudySprint</h1>
+        <p class="text-slate-400 text-sm mt-1">
+          Log study sessions, track weekly targets, and spot subjects needing revision.
+        </p>
+      </div>
+      <button
+        id="resetDataBtn"
+        class="self-start md:self-auto px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+      >
+        Reset All Data
+      </button>
+    </header>
+
+    <!-- Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Logged This Week</p>
+        <p id="weeklyHoursText" class="text-2xl font-bold text-white mt-2">0.0 hrs</p>
+        <p id="weeklyTargetSubtext" class="text-xs text-slate-400 mt-1">Target: 20.0 hrs</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Weekly Goal Progress</p>
+        <p id="goalPercentText" class="text-2xl font-bold text-indigo-400 mt-2">0%</p>
+        <div class="w-full bg-slate-800 h-2 rounded-full mt-2 overflow-hidden">
+          <div id="goalProgressBar" class="bg-indigo-500 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Total Sessions</p>
+        <p id="sessionCountText" class="text-2xl font-bold text-emerald-400 mt-2">0</p>
+        <p class="text-xs text-slate-400 mt-1">Saved locally in browser</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Priority Subject</p>
+        <p id="weakSubjectText" class="text-2xl font-bold text-amber-400 mt-2">—</p>
+        <p id="weakSubjectReason" class="text-xs text-slate-400 mt-1">Add sessions to analyze</p>
+      </div>
+    </section>
+
+    <!-- Main Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+      <!-- Left Column: Session Logger & Weekly Goal -->
+      <div class="space-y-6">
+        <!-- Log Study Session -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">Log Study Session</h2>
+          <form id="sessionForm" class="space-y-4">
+            <div>
+              <label for="subjectInput" class="block text-sm text-slate-300 mb-1">Subject</label>
+              <input
+                id="subjectInput"
+                type="text"
+                required
+                placeholder="e.g., Physics, Mathematics, Chemistry"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="topicInput" class="block text-sm text-slate-300 mb-1">Topic</label>
+              <input
+                id="topicInput"
+                type="text"
+                required
+                placeholder="e.g., Electrostatics, Vector Algebra"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="durationInput" class="block text-sm text-slate-300 mb-1">Duration (mins)</label>
+                <input
+                  id="durationInput"
+                  type="number"
+                  min="5"
+                  step="5"
+                  required
+                  value="45"
+                  class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label for="confidenceInput" class="block text-sm text-slate-300 mb-1">Confidence (1–5)</label>
+                <select
+                  id="confidenceInput"
+                  class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+                >
+                  <option value="1">1 — Needs heavy revision</option>
+                  <option value="2">2 — Shaky</option>
+                  <option value="3" selected>3 — Moderate</option>
+                  <option value="4">4 — Good</option>
+                  <option value="5">5 — Mastered</option>
+                </select>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition"
+            >
+              Add Study Session
+            </button>
+          </form>
+        </div>
+
+        <!-- Weekly Goal Setting -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <h2 class="text-lg font-semibold text-white mb-3">Weekly Target</h2>
+          <form id="goalForm" class="flex gap-3">
+            <input
+              id="goalHoursInput"
+              type="number"
+              min="1"
+              max="120"
+              step="0.5"
+              required
+              class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+            />
+            <button
+              type="submit"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm transition"
+            >
+              Update Goal
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column: Analytics & Session History -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <h2 class="text-base font-semibold text-white mb-3">Time Split by Subject (Hours)</h2>
+            <div class="h-60">
+              <canvas id="subjectChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <h2 class="text-base font-semibold text-white mb-3">Subject Attention Score</h2>
+            <div id="weakSubjectList" class="space-y-3 text-sm">
+              <p class="text-slate-400">No study data logged yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Log Table -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-white">Recent Study Sessions</h2>
+            <span id="filterSummary" class="text-xs text-slate-400"></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2.5 pr-3">Subject</th>
+                  <th class="py-2.5 px-3">Topic</th>
+                  <th class="py-2.5 px-3">Time</th>
+                  <th class="py-2.5 px-3">Confidence</th>
+                  <th class="py-2.5 pl-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="sessionsTableBody" class="divide-y divide-slate-800/70">
+                <tr>
+                  <td colspan="5" class="py-6 text-center text-slate-500">
+                    Start by logging your first study sprint on the left.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "studysprint_data_v1";
+
+    const defaultState = {
+      weeklyGoalHours: 20,
+      sessions: []
+    };
+
+    let state = loadState();
+    let subjectChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        return {
+          weeklyGoalHours: Number(parsed.weeklyGoalHours) > 0 ? Number(parsed.weeklyGoalHours) : 20,
+          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+        };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getStartOfWeek() {
+      const now = new Date();
+      const day = now.getDay(); // 0 = Sun, 1 = Mon
+      const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(now.getFullYear(), now.getMonth(), diff);
+      monday.setHours(0, 0, 0, 0);
+      return monday.getTime();
+    }
+
+    function getWeeklySessions() {
+      const weekStart = getStartOfWeek();
+      return state.sessions.filter((s) => s.createdAt >= weekStart);
+    }
+
+    function computeSubjectStats() {
+      const map = {};
+      for (const s of state.sessions) {
+        const key = s.subject.trim();
+        if (!map[key]) {
+          map[key] = {
+            subject: key,
+            totalMinutes: 0,
+            confidenceSum: 0,
+            count: 0,
+            lastStudied: s.createdAt
+          };
+        }
+        map[key].totalMinutes += Number(s.duration) || 0;
+        map[key].confidenceSum += Number(s.confidence) || 3;
+        map[key].count += 1;
+        if (s.createdAt > map[key].lastStudied) {
+          map[key].lastStudied = s.createdAt;
+        }
+      }
+
+      const subjects = Object.values(map);
+      if (subjects.length === 0) return [];
+
+      const maxMinutes = Math.max(...subjects.map((item) => item.totalMinutes), 1);
+      const now = Date.now();
+      const dayMs = 1000 * 60 * 60 * 24;
+
+      return subjects
+        .map((item) => {
+          const avgConfidence = item.confidenceSum / item.count;
+          const lowConfidenceFactor = (6 - avgConfidence) / 5; // higher when confidence is low
+          const lowTimeFactor = 1 - item.totalMinutes / maxMinutes; // higher when studied less
+          const daysSince = Math.max(0, (now - item.lastStudied) / dayMs);
+          const recencyFactor = Math.min(daysSince / 7, 1);
+
+          // Higher score = needs more attention
+          const priorityScore = Math.round(
+            (lowConfidenceFactor * 0.45 + lowTimeFactor * 0.35 + recencyFactor * 0.2) * 100
+          );
+
+          return {
+            ...item,
+            hours: Number((item.totalMinutes / 60).toFixed(1)),
+            avgConfidence: avgConfidence.toFixed(1),
+            daysSince: Math.floor(daysSince),
+            priorityScore
+          };
+        })
+        .sort((a, b) => b.priorityScore - a.priorityScore);
+    }
+
+    function renderSummary() {
+      const weeklySessions = getWeeklySessions();
+      const weeklyMinutes = weeklySessions.reduce((sum, s) => sum + (Number(s.duration) || 0), 0);
+      const weeklyHours = weeklyMinutes / 60;
+      const goalHours = state.weeklyGoalHours;
+      const pct = Math.min(100, Math.round((weeklyHours / goalHours) * 100));
+
+      document.getElementById("weeklyHoursText").textContent = `${weeklyHours.toFixed(1)} hrs`;
+      document.getElementById("weeklyTargetSubtext").textContent = `Target: ${goalHours.toFixed(1)} hrs`;
+      document.getElementById("goalPercentText").textContent = `${pct}%`;
+      document.getElementById("goalProgressBar").style.width = `${pct}%`;
+      document.getElementById("sessionCountText").textContent = String(state.sessions.length);
+      document.getElementById("goalHoursInput").value = goalHours;
+
+      const ranked = computeSubjectStats();
+      const weakEl = document.getElementById("weakSubjectText");
+      const reasonEl = document.getElementById("weakSubjectReason");
+      const listEl = document.getElementById("weakSubjectList");
+
+      if (ranked.length === 0) {
+        weakEl.textContent = "—";
+        reasonEl.textContent = "Add sessions to analyze";
+        listEl.innerHTML = `<p class="text-slate-400">No study data logged yet.</p>`;
+      } else {
+        const top = ranked[0];
+        weakEl.textContent = top.subject;
+        reasonEl.textContent = `Avg confidence ${top.avgConfidence}/5 • ${top.hours} hrs logged`;
+
+        listEl.innerHTML = ranked
+          .slice(0, 4)
+          .map(
+            (item) => `
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-white">${escapeHtml(item.subject)}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">
+                  Needs revision: ${item.priorityScore}%
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                ${item.hours} hrs • Avg confidence ${item.avgConfidence}/5 • Last studied ${
+                  item.daysSince === 0 ? "today" : `${item.daysSince}d ago`
+                }
+              </p>
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById("subjectChart").getContext("2d");
+      const stats = computeSubjectStats();
+
+      if (subjectChartInstance) {
+        subjectChartInstance.destroy();
+      }
+
+      const labels = stats.length ? stats.map((s) => s.subject) : ["No Data"];
+      const data = stats.length ? stats.map((s) => s.hours) : [0];
+
+      subjectChartInstance = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels,
+          datasets: [
+            {
+              data,
+              backgroundColor: ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#06b6d4", "#8b5cf6"],
+              borderColor: "#0f172a",
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: "#cbd5e1", boxWidth: 12 }
+            }
+          }
+        }
+      });
+    }
+
+    function renderSessionsTable() {
+      const tbody = document.getElementById("sessionsTableBody");
+      const summary = document.getElementById("filterSummary");
+      summary.textContent = `${state.sessions.length} session${state.sessions.length === 1 ? "" : "s"}`;
+
+      if (state.sessions.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-500">
+              Start by logging your first study sprint on the left.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const sorted = [...state.sessions].sort((a, b) => b.createdAt - a.createdAt);
+      tbody.innerHTML = sorted
+        .map(
+          (s) => `
+          <tr class="hover:bg-slate-900/60">
+            <td class="py-3 pr-3 font-medium text-white">${escapeHtml(s.subject)}</td>
+            <td class="py-3 px-3 text-slate-300">${escapeHtml(s.topic)}</td>
+            <td class="py-3 px-3 text-slate-300">${Number(s.duration)} mins</td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded-md text-xs bg-slate-800 text-slate-200">
+                ${Number(s.confidence)}/5
+              </span>
+            </td>
+            <td class="py-3 pl-3 text-right">
+              <button
+                onclick="deleteSession('${s.id}')"
+                class="text-xs text-rose-400 hover:text-rose-300 font-medium"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function deleteSession(id) {
+      state.sessions = state.sessions.filter((s) => s.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderChart();
+      renderSessionsTable();
+    }
+
+    document.getElementById("sessionForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subject = document.getElementById("subjectInput").value.trim();
+      const topic = document.getElementById("topicInput").value.trim();
+      const duration = Number(document.getElementById("durationInput").value);
+      const confidence = Number(document.getElementById("confidenceInput").value);
+
+      if (!subject || !topic || duration <= 0) return;
+
+      state.sessions.push({
+        id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
+        subject,
+        topic,
+        duration,
+        confidence,
+        createdAt: Date.now()
+      });
+
+      saveState();
+      document.getElementById("topicInput").value = "";
+      renderAll();
+    });
+
+    document.getElementById("goalForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = Number(document.getElementById("goalHoursInput").value);
+      if (val > 0) {
+        state.weeklyGoalHours = val;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", () => {
+      if (confirm("Clear all logged study sessions and reset weekly target to 20 hours?")) {
+        state = { weeklyGoalHours: 20, sessions: [] };
+        saveState();
+        renderAll();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
