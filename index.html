@@ -42,7 +42,7 @@
         </div>
         <h1 class="text-3xl font-bold tracking-tight text-white print-card">StudySprint</h1>
         <p class="text-slate-400 print-muted text-sm mt-1">
-          Build daily study streaks, plan smart revisions, track syllabus chapters, and back up your progress.
+          Build daily study streaks, plan smart revisions, track syllabus chapters, log doubts, and back up your progress.
         </p>
       </div>
 
@@ -129,12 +129,12 @@
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
       <!-- Left Column -->
       <div class="no-print space-y-6">
-        <!-- Sprint Focus Timer -->
+        <!-- Sprint Focus & Break Timer -->
         <div class="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/30 rounded-2xl p-6">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-lg font-semibold text-white">Sprint Focus Timer</h2>
+            <h2 class="text-lg font-semibold text-white">Sprint & Break Timer</h2>
             <span id="timerStatusBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
-              Ready
+              Study • Ready
             </span>
           </div>
 
@@ -142,18 +142,29 @@
             <div id="timerDisplay" class="text-4xl font-mono font-bold tracking-wider text-white">
               25:00
             </div>
-            <p class="text-xs text-slate-400 mt-1">Stay focused, then send time straight to logger</p>
+            <p id="timerModeHint" class="text-xs text-slate-400 mt-1">
+              Study block active — send time straight to logger
+            </p>
           </div>
 
           <div class="grid grid-cols-3 gap-2 mt-3">
-            <button type="button" data-mins="25" class="preset-btn py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white">
+            <button type="button" data-mins="25" data-mode="study" class="preset-btn py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white">
               25m Sprint
             </button>
-            <button type="button" data-mins="45" class="preset-btn py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300">
+            <button type="button" data-mins="45" data-mode="study" class="preset-btn py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300">
               45m Deep
             </button>
-            <button type="button" data-mins="60" class="preset-btn py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300">
+            <button type="button" data-mins="60" data-mode="study" class="preset-btn py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300">
               60m Exam
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mt-2">
+            <button type="button" data-mins="5" data-mode="break" class="preset-btn py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-teal-300 border border-teal-500/20">
+              5m Short Break
+            </button>
+            <button type="button" data-mins="10" data-mode="break" class="preset-btn py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-teal-300 border border-teal-500/20">
+              10m Reset Break
             </button>
           </div>
 
@@ -174,7 +185,7 @@
             id="useTimerMinutesBtn"
             class="w-full mt-3 py-2 px-3 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-200 text-xs font-medium transition"
           >
-            Send Time to Session Logger ↓
+            Send Study Time to Session Logger ↓
           </button>
         </div>
 
@@ -346,6 +357,26 @@
           </div>
         </div>
 
+        <!-- Today's Key Takeaway Box -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2.5">
+            <div>
+              <h2 class="text-base font-semibold text-white print-card">Today's Key Takeaway</h2>
+              <p class="text-xs text-slate-400 print-muted">
+                Jot down what clicked today, key formulas, or your next focus before signing off
+              </p>
+            </div>
+            <span id="takeawaySavedHint" class="text-xs text-emerald-400">Saved automatically</span>
+          </div>
+          <textarea
+            id="dailyTakeawayInput"
+            rows="2"
+            placeholder="e.g., Finished Gauss Law derivations and cross-product practice; revise Aldehyde reactions tomorrow morning."
+            class="no-print w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+          ></textarea>
+          <p id="dailyTakeawayPrintView" class="hidden print:block text-sm text-slate-800 mt-1"></p>
+        </div>
+
         <!-- Subject-Wise Hour Targets -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
           <div class="flex items-center justify-between mb-3">
@@ -424,6 +455,46 @@
           </div>
         </div>
 
+        <!-- Mistake & Doubt Notebook -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-semibold text-white print-card">Mistake & Doubt Notebook</h2>
+              <p class="text-xs text-slate-400 print-muted">Capture tricky formulas, errors, or questions to clear up</p>
+            </div>
+            <span id="openDoubtsBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              0 open doubts
+            </span>
+          </div>
+
+          <form id="doubtForm" class="no-print grid grid-cols-1 sm:grid-cols-5 gap-2.5 mb-4">
+            <input
+              id="doubtSubjectInput"
+              type="text"
+              required
+              placeholder="Subject (e.g., Chemistry)"
+              class="sm:col-span-2 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+            />
+            <input
+              id="doubtNoteInput"
+              type="text"
+              required
+              placeholder="Tricky formula or question to review..."
+              class="sm:col-span-2 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+            />
+            <button
+              type="submit"
+              class="sm:col-span-1 py-2 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-medium text-sm transition"
+            >
+              Save Note
+            </button>
+          </form>
+
+          <div id="doubtsList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+            <p class="text-sm text-slate-500 print-muted">No doubts or mistakes logged yet.</p>
+          </div>
+        </div>
+
         <!-- Session History -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -432,7 +503,15 @@
               <span id="filterSummary" class="text-xs text-slate-400 print-muted">0 sessions</span>
             </div>
 
-            <div class="no-print flex flex-col sm:flex-row gap-2">
+            <div class="no-print flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="recallOnlyBtn"
+                class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
+              >
+                Needs Recall Only
+              </button>
+
               <select
                 id="subjectFilterSelect"
                 class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500"
@@ -475,20 +554,24 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "studysprint_data_v4";
+    const STORAGE_KEY = "studysprint_data_v5";
 
     const defaultState = {
       weeklyGoalHours: 20,
       examName: "",
       examDate: "",
+      dailyTakeaway: "",
       subjectTargets: {},
       sessions: [],
-      syllabus: []
+      syllabus: [],
+      doubts: []
     };
 
     let state = loadState();
     let subjectChartInstance = null;
+    let recallOnlyFilter = false;
 
+    let timerMode = "study";
     let selectedPresetMinutes = 25;
     let remainingSeconds = 25 * 60;
     let timerInterval = null;
@@ -497,6 +580,7 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem("studysprint_data_v4") ||
           localStorage.getItem("studysprint_data_v3") ||
           localStorage.getItem("studysprint_data_v2") ||
           localStorage.getItem("studysprint_data_v1");
@@ -506,10 +590,12 @@
           weeklyGoalHours: Number(parsed.weeklyGoalHours) > 0 ? Number(parsed.weeklyGoalHours) : 20,
           examName: typeof parsed.examName === "string" ? parsed.examName : "",
           examDate: typeof parsed.examDate === "string" ? parsed.examDate : "",
+          dailyTakeaway: typeof parsed.dailyTakeaway === "string" ? parsed.dailyTakeaway : "",
           subjectTargets:
             parsed.subjectTargets && typeof parsed.subjectTargets === "object" ? parsed.subjectTargets : {},
           sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-          syllabus: Array.isArray(parsed.syllabus) ? parsed.syllabus : []
+          syllabus: Array.isArray(parsed.syllabus) ? parsed.syllabus : [],
+          doubts: Array.isArray(parsed.doubts) ? parsed.doubts : []
         };
       } catch {
         return { ...defaultState };
@@ -535,38 +621,57 @@
       }
     }
 
+    // Timer controls (Study + Break)
     function formatTimer(secs) {
       const m = Math.floor(secs / 60);
       const s = secs % 60;
       return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
-    function updateTimerUI(statusText) {
+    function updateTimerUI(phaseLabel) {
       document.getElementById("timerDisplay").textContent = formatTimer(remainingSeconds);
-      if (statusText) {
-        document.getElementById("timerStatusBadge").textContent = statusText;
+      const modeText = timerMode === "break" ? "Break" : "Study";
+      if (phaseLabel) {
+        document.getElementById("timerStatusBadge").textContent = `${modeText} • ${phaseLabel}`;
       }
+      document.getElementById("timerModeHint").textContent =
+        timerMode === "break"
+          ? "Break mode — rest your eyes and recharge"
+          : "Study block active — send time straight to logger";
+      document.getElementById("useTimerMinutesBtn").textContent =
+        timerMode === "break"
+          ? `Switch to Study Preset to Log Minutes`
+          : `Send Study Time to Session Logger ↓`;
     }
 
-    function setTimerPreset(mins) {
+    function setTimerPreset(mins, mode = "study") {
       if (timerInterval) {
         clearInterval(timerInterval);
         timerInterval = null;
       }
+      timerMode = mode;
       selectedPresetMinutes = mins;
       remainingSeconds = mins * 60;
       updateTimerUI("Ready");
 
       document.querySelectorAll(".preset-btn").forEach((btn) => {
-        const isCurrent = Number(btn.dataset.mins) === mins;
-        btn.className = isCurrent
-          ? "preset-btn py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white"
-          : "preset-btn py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300";
+        const isCurrent = Number(btn.dataset.mins) === mins && (btn.dataset.mode || "study") === mode;
+        if ((btn.dataset.mode || "study") === "break") {
+          btn.className = isCurrent
+            ? "preset-btn py-1.5 rounded-lg text-xs font-medium bg-teal-600 text-white"
+            : "preset-btn py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-teal-300 border border-teal-500/20";
+        } else {
+          btn.className = isCurrent
+            ? "preset-btn py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white"
+            : "preset-btn py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300";
+        }
       });
     }
 
     document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => setTimerPreset(Number(btn.dataset.mins)));
+      btn.addEventListener("click", () =>
+        setTimerPreset(Number(btn.dataset.mins), btn.dataset.mode || "study")
+      );
     });
 
     document.getElementById("startTimerBtn").addEventListener("click", () => {
@@ -581,7 +686,9 @@
           clearInterval(timerInterval);
           timerInterval = null;
           updateTimerUI("Completed!");
-          document.getElementById("durationInput").value = selectedPresetMinutes;
+          if (timerMode === "study") {
+            document.getElementById("durationInput").value = selectedPresetMinutes;
+          }
         }
       }, 1000);
     });
@@ -595,10 +702,14 @@
     });
 
     document.getElementById("resetTimerBtn").addEventListener("click", () => {
-      setTimerPreset(selectedPresetMinutes);
+      setTimerPreset(selectedPresetMinutes, timerMode);
     });
 
     document.getElementById("useTimerMinutesBtn").addEventListener("click", () => {
+      if (timerMode === "break") {
+        setTimerPreset(25, "study");
+        return;
+      }
       const elapsedSeconds = selectedPresetMinutes * 60 - remainingSeconds;
       const minsToUse =
         elapsedSeconds >= 60 ? Math.max(5, Math.round(elapsedSeconds / 60)) : selectedPresetMinutes;
@@ -756,6 +867,15 @@
       document.getElementById("dailyNeededPill").textContent =
         remainingMinutes === 0 ? "Weekly goal met!" : `Today's pace: ${dailyTargetMins} mins`;
 
+      const takeawayInput = document.getElementById("dailyTakeawayInput");
+      const takeawayPrint = document.getElementById("dailyTakeawayPrintView");
+      if (takeawayInput && takeawayInput.value !== state.dailyTakeaway) {
+        takeawayInput.value = state.dailyTakeaway;
+      }
+      if (takeawayPrint) {
+        takeawayPrint.textContent = state.dailyTakeaway || "No daily takeaway noted yet.";
+      }
+
       const examDaysEl = document.getElementById("examDaysText");
       const examSubEl = document.getElementById("examNameSubtext");
       document.getElementById("examNameInput").value = state.examName;
@@ -901,7 +1021,7 @@
       document.getElementById("subjectInput").value = subject;
       document.getElementById("topicInput").value = topic;
       document.getElementById("durationInput").value = mins;
-      setTimerPreset(mins <= 25 ? 25 : mins <= 45 ? 45 : 60);
+      setTimerPreset(mins <= 25 ? 25 : mins <= 45 ? 45 : 60, "study");
       document.getElementById("startTimerBtn").scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
@@ -968,6 +1088,69 @@
       renderAll();
     }
 
+    function renderDoubts() {
+      const openCount = state.doubts.filter((d) => !d.resolved).length;
+      document.getElementById("openDoubtsBadge").textContent = `${openCount} open doubt${
+        openCount === 1 ? "" : "s"
+      }`;
+
+      const listEl = document.getElementById("doubtsList");
+      if (state.doubts.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500 print-muted">No doubts or mistakes logged yet.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.doubts
+        .map(
+          (d) => `
+          <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 print-card">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-amber-300">${escapeHtml(d.subject)}</span>
+                ${
+                  d.resolved
+                    ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Resolved</span>`
+                    : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">Open</span>`
+                }
+              </div>
+              <p class="text-sm mt-1 ${
+                d.resolved ? "line-through text-slate-500" : "text-slate-200 print-card"
+              }">${escapeHtml(d.note)}</p>
+            </div>
+            <div class="no-print flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="toggleDoubtResolved('${d.id}')"
+                class="text-xs px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
+              >
+                ${d.resolved ? "Reopen" : "Done"}
+              </button>
+              <button
+                type="button"
+                onclick="deleteDoubt('${d.id}')"
+                class="text-xs text-rose-400 hover:text-rose-300"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function toggleDoubtResolved(id) {
+      state.doubts = state.doubts.map((d) => (d.id === id ? { ...d, resolved: !d.resolved } : d));
+      saveState();
+      renderDoubts();
+    }
+
+    function deleteDoubt(id) {
+      state.doubts = state.doubts.filter((d) => d.id !== id);
+      saveState();
+      renderDoubts();
+    }
+
     function renderChart() {
       const canvas = document.getElementById("subjectChart");
       if (!canvas) return;
@@ -1025,7 +1208,16 @@
       }
     }
 
+    function updateRecallButtonUI() {
+      const btn = document.getElementById("recallOnlyBtn");
+      if (!btn) return;
+      btn.className = recallOnlyFilter
+        ? "px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-600/25 text-rose-200 border border-rose-500/50 transition"
+        : "px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition";
+    }
+
     function renderSessionsTable() {
+      updateRecallButtonUI();
       const tbody = document.getElementById("sessionsTableBody");
       const summary = document.getElementById("filterSummary");
       const selectedSubject = document.getElementById("subjectFilterSelect").value;
@@ -1034,17 +1226,19 @@
       const filtered = [...state.sessions]
         .sort((a, b) => b.createdAt - a.createdAt)
         .filter((s) => {
+          const conf = Number(s.confidence) || 3;
+          const matchesRecall = !recallOnlyFilter || conf <= 2;
           const matchesSubject = selectedSubject === "ALL" || s.subject.trim() === selectedSubject;
           const matchesSearch =
             !searchQuery ||
             s.topic.toLowerCase().includes(searchQuery) ||
             s.subject.toLowerCase().includes(searchQuery);
-          return matchesSubject && matchesSearch;
+          return matchesRecall && matchesSubject && matchesSearch;
         });
 
       summary.textContent = `Showing ${filtered.length} of ${state.sessions.length} session${
         state.sessions.length === 1 ? "" : "s"
-      }`;
+      }${recallOnlyFilter ? " (Needs Recall)" : ""}`;
 
       if (filtered.length === 0) {
         tbody.innerHTML = `
@@ -1053,7 +1247,7 @@
               ${
                 state.sessions.length === 0
                   ? "Start by logging a study sprint or tapping Load Sample Data."
-                  : "No sessions match your filter."
+                  : "No sessions match your current filter."
               }
             </td>
           </tr>
@@ -1145,6 +1339,7 @@
       renderSubjectTargets();
       renderChart();
       renderSyllabus();
+      renderDoubts();
       updateSubjectFilterOptions();
       renderSessionsTable();
     }
@@ -1170,6 +1365,33 @@
       saveState();
       document.getElementById("topicInput").value = "";
       renderAll();
+    });
+
+    document.getElementById("doubtForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subject = document.getElementById("doubtSubjectInput").value.trim();
+      const note = document.getElementById("doubtNoteInput").value.trim();
+      if (!subject || !note) return;
+
+      state.doubts.unshift({
+        id: "doubt-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+        subject,
+        note,
+        resolved: false
+      });
+
+      saveState();
+      document.getElementById("doubtNoteInput").value = "";
+      renderDoubts();
+    });
+
+    document.getElementById("dailyTakeawayInput").addEventListener("input", (e) => {
+      state.dailyTakeaway = e.target.value;
+      saveState();
+      const printEl = document.getElementById("dailyTakeawayPrintView");
+      if (printEl) {
+        printEl.textContent = state.dailyTakeaway || "No daily takeaway noted yet.";
+      }
     });
 
     document.getElementById("subjectTargetForm").addEventListener("submit", (e) => {
@@ -1221,6 +1443,11 @@
       renderAll();
     });
 
+    document.getElementById("recallOnlyBtn").addEventListener("click", () => {
+      recallOnlyFilter = !recallOnlyFilter;
+      renderSessionsTable();
+    });
+
     document.getElementById("subjectFilterSelect").addEventListener("change", renderSessionsTable);
     document.getElementById("topicSearchInput").addEventListener("input", renderSessionsTable);
 
@@ -1249,12 +1476,14 @@
             weeklyGoalHours: Number(parsed.weeklyGoalHours) > 0 ? Number(parsed.weeklyGoalHours) : 20,
             examName: typeof parsed.examName === "string" ? parsed.examName : "",
             examDate: typeof parsed.examDate === "string" ? parsed.examDate : "",
+            dailyTakeaway: typeof parsed.dailyTakeaway === "string" ? parsed.dailyTakeaway : "",
             subjectTargets:
               parsed.subjectTargets && typeof parsed.subjectTargets === "object"
                 ? parsed.subjectTargets
                 : {},
             sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-            syllabus: Array.isArray(parsed.syllabus) ? parsed.syllabus : []
+            syllabus: Array.isArray(parsed.syllabus) ? parsed.syllabus : [],
+            doubts: Array.isArray(parsed.doubts) ? parsed.doubts : []
           };
           saveState();
           renderAll();
@@ -1276,6 +1505,8 @@
         weeklyGoalHours: 20,
         examName: "Final Board Exams",
         examDate: futureExam,
+        dailyTakeaway:
+          "Completed CS stack & SQL queries today; need extra recall on Gauss Law and Aldehyde named reactions.",
         subjectTargets: {
           Physics: 6,
           Mathematics: 6,
@@ -1322,6 +1553,26 @@
           { id: "syl-3", subject: "Mathematics", chapter: "Vector Algebra & 3D Geometry", done: true },
           { id: "syl-4", subject: "Chemistry", chapter: "Aldehydes, Ketones & Carboxylic Acids", done: false },
           { id: "syl-5", subject: "Computer Science", chapter: "SQL Joins & Python Connectivity", done: true }
+        ],
+        doubts: [
+          {
+            id: "doubt-1",
+            subject: "Physics",
+            note: "Check sign convention in Gauss Law for spherical shells",
+            resolved: false
+          },
+          {
+            id: "doubt-2",
+            subject: "Chemistry",
+            note: "Practice Aldol condensation vs Cannizzaro conditions",
+            resolved: false
+          },
+          {
+            id: "doubt-3",
+            subject: "Mathematics",
+            note: "Shortest distance between two skew lines formula",
+            resolved: true
+          }
         ]
       };
       saveState();
@@ -1329,14 +1580,20 @@
     });
 
     document.getElementById("resetDataBtn").addEventListener("click", () => {
-      if (confirm("Reset all study sessions, daily streak, syllabus chapters, and exam countdown?")) {
+      if (
+        confirm(
+          "Reset all study sessions, daily streak, syllabus chapters, doubts, takeaway, and exam countdown?"
+        )
+      ) {
         state = {
           weeklyGoalHours: 20,
           examName: "",
           examDate: "",
+          dailyTakeaway: "",
           subjectTargets: {},
           sessions: [],
-          syllabus: []
+          syllabus: [],
+          doubts: []
         };
         saveState();
         renderAll();
