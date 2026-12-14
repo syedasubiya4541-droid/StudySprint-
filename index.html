@@ -81,9 +81,8 @@
       </div>
     </header>
 
-    <!-- Top KPI Summary Cards (6 Cards including Streak & Studied Today) -->
+    <!-- Top KPI Summary Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mt-6">
-      <!-- Daily Streak -->
       <div class="bg-gradient-to-br from-amber-950/40 to-slate-900 border border-amber-500/30 rounded-2xl p-4 print-card">
         <p class="text-xs uppercase tracking-wider text-amber-300/90 print-muted">Daily Streak</p>
         <div class="flex items-baseline gap-2 mt-1.5">
@@ -93,21 +92,18 @@
         <p id="streakSubtext" class="text-xs text-slate-400 print-muted mt-1">Log today to start</p>
       </div>
 
-      <!-- Studied Today -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
         <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Studied Today</p>
         <p id="todayMinutesText" class="text-2xl font-bold text-emerald-400 mt-1.5 print-card">0 mins</p>
         <p id="todayPaceSubtext" class="text-xs text-slate-400 print-muted mt-1">Pace: 171 mins/day</p>
       </div>
 
-      <!-- Logged This Week -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
         <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Logged This Week</p>
         <p id="weeklyHoursText" class="text-2xl font-bold text-white mt-1.5 print-card">0.0 hrs</p>
         <p id="weeklyTargetSubtext" class="text-xs text-slate-400 print-muted mt-1">Target: 20.0 hrs</p>
       </div>
 
-      <!-- Weekly Goal Progress -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
         <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Weekly Goal</p>
         <p id="goalPercentText" class="text-2xl font-bold text-indigo-400 mt-1.5 print-card">0%</p>
@@ -116,14 +112,12 @@
         </div>
       </div>
 
-      <!-- Exam Countdown -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
         <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Exam Countdown</p>
         <p id="examDaysText" class="text-2xl font-bold text-emerald-400 mt-1.5 print-card">Set Exam</p>
         <p id="examNameSubtext" class="text-xs text-slate-400 print-muted mt-1">Configure date below</p>
       </div>
 
-      <!-- Syllabus Progress -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
         <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Syllabus Done</p>
         <p id="syllabusPercentText" class="text-2xl font-bold text-cyan-400 mt-1.5 print-card">0%</p>
@@ -133,7 +127,7 @@
 
     <!-- Main 3-Column Layout -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
-      <!-- Left Column: Controls (Hidden on Print) -->
+      <!-- Left Column -->
       <div class="no-print space-y-6">
         <!-- Sprint Focus Timer -->
         <div class="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/30 rounded-2xl p-6">
@@ -329,7 +323,7 @@
         </div>
       </div>
 
-      <!-- Right 2 Columns: Revision Plan, Subject Targets & Analytics, Syllabus, Session Log -->
+      <!-- Right 2 Columns -->
       <div class="lg:col-span-2 space-y-6">
         <!-- Smart Daily Revision Planner -->
         <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/30 border border-emerald-500/30 rounded-2xl p-6 print-card">
@@ -430,7 +424,7 @@
           </div>
         </div>
 
-        <!-- Session History with Filter, Search & Quick Confidence Controls -->
+        <!-- Session History -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div>
@@ -487,7 +481,7 @@
       weeklyGoalHours: 20,
       examName: "",
       examDate: "",
-      subjectTargets: {}, // e.g., { "Physics": 6 }
+      subjectTargets: {},
       sessions: [],
       syllabus: []
     };
@@ -495,7 +489,6 @@
     let state = loadState();
     let subjectChartInstance = null;
 
-    // Timer state
     let selectedPresetMinutes = 25;
     let remainingSeconds = 25 * 60;
     let timerInterval = null;
@@ -542,7 +535,6 @@
       }
     }
 
-    // Timer controls
     function formatTimer(secs) {
       const m = Math.floor(secs / 60);
       const s = secs % 60;
@@ -614,25 +606,156 @@
       document.getElementById("subjectInput").focus();
     });
 
-    // Date & Streak Helpers
     function toDateKey(ts) {
       const d = new Date(ts);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`; }  function calculateDailyStreak() { if (state.sessions.length === 0) return { streak: 0, studiedToday: false };  const uniqueDays = new Set(state.sessions.map((s) => toDateKey(s.createdAt))); const now = new Date(); const todayKey = toDateKey(now.getTime()); const yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1); const yesterdayKey = toDateKey(yesterday.getTime());  const studiedToday = uniqueDays.has(todayKey); if (!studiedToday && !uniqueDays.has(yesterdayKey)) { return { streak: 0, studiedToday: false }; }  let streak = 0; const cursor = new Date(now); if (!studiedToday) { cursor.setDate(cursor.getDate() - 1); }  while (uniqueDays.has(toDateKey(cursor.getTime()))) { streak += 1; cursor.setDate(cursor.getDate() - 1); }  return { streak, studiedToday }; }  function getTodayMinutes() { const todayKey = toDateKey(Date.now()); return state.sessions .filter((s) => toDateKey(s.createdAt) === todayKey) .reduce((sum, s) => sum + (Number(s.duration) \vert{}\vert{} 0), 0); }  function getStartOfWeek() { const now = new Date(); const day = now.getDay(); const diff = now.getDate() - day + (day === 0 ? -6 : 1); const monday = new Date(now.getFullYear(), now.getMonth(), diff); monday.setHours(0, 0, 0, 0); return monday.getTime(); }  function getWeeklySessions() { const weekStart = getStartOfWeek(); return state.sessions.filter((s) => s.createdAt >= weekStart); }  function computeSubjectStats() { const map = {}; for (const s of state.sessions) { const key = s.subject.trim(); if (!map[key]) { map[key] = { subject: key, totalMinutes: 0, confidenceSum: 0, count: 0, lastStudied: s.createdAt, weakestTopic: s.topic, lowestTopicConfidence: Number(s.confidence) \vert{}\vert{} 3 }; } map[key].totalMinutes += Number(s.duration) \vert{}\vert{} 0; map[key].confidenceSum += Number(s.confidence) \vert{}\vert{} 3; map[key].count += 1; if (s.createdAt > map[key].lastStudied) { map[key].lastStudied = s.createdAt; } if ((Number(s.confidence) \vert{}\vert{} 3) <= map[key].lowestTopicConfidence) { map[key].lowestTopicConfidence = Number(s.confidence) \vert{}\vert{} 3; map[key].weakestTopic = s.topic; } }  const subjects = Object.values(map); if (subjects.length === 0) return [];  const maxMinutes = Math.max(...subjects.map((item) => item.totalMinutes), 1); const now = Date.now(); const dayMs = 1000 * 60 * 60 * 24;  return subjects .map((item) => { const avgConfidence = item.confidenceSum / item.count; const lowConfidenceFactor = (6 - avgConfidence) / 5; const lowTimeFactor = 1 - item.totalMinutes / maxMinutes; const daysSince = Math.max(0, (now - item.lastStudied) / dayMs); const recencyFactor = Math.min(daysSince / 7, 1);  const priorityScore = Math.round( (lowConfidenceFactor * 0.45 + lowTimeFactor * 0.35 + recencyFactor * 0.2) * 100 );  return { ...item, hours: Number((item.totalMinutes / 60).toFixed(1)), avgConfidence: avgConfidence.toFixed(1), daysSince: Math.floor(daysSince), priorityScore }; }) .sort((a, b) => b.priorityScore - a.priorityScore); }  function renderSummaryAndPlan() { // Streak const { streak, studiedToday } = calculateDailyStreak(); document.getElementById("streakCountText").textContent = `${streak} Day${streak === 1 ? "" : "s"}`; document.getElementById("streakSubtext").textContent = studiedToday ? "Completed today! 🔥" : streak > 0 ? "Study today to keep streak" : "Log today to start";  // Weekly Progress & Daily Pace const weeklySessions = getWeeklySessions(); const weeklyMinutes = weeklySessions.reduce((sum, s) => sum + (Number(s.duration) \vert{}\vert{} 0), 0); const weeklyHours = weeklyMinutes / 60; const goalHours = state.weeklyGoalHours; const pct = Math.min(100, Math.round((weeklyHours / goalHours) * 100));  const remainingMinutes = Math.max(0, Math.round(goalHours * 60 - weeklyMinutes)); const todayDay = new Date().getDay(); const daysLeftInWeek = todayDay === 0 ? 1 : 8 - todayDay; const dailyTargetMins = Math.ceil(remainingMinutes / daysLeftInWeek);  // Studied Today const todayMins = getTodayMinutes(); document.getElementById("todayMinutesText").textContent = `${todayMins} mins`;
+      return `${y}-${m}-${day}`;
+    }
+
+    function calculateDailyStreak() {
+      if (state.sessions.length === 0) return { streak: 0, studiedToday: false };
+
+      const uniqueDays = new Set(state.sessions.map((s) => toDateKey(s.createdAt)));
+      const now = new Date();
+      const todayKey = toDateKey(now.getTime());
+      const yesterday = new Date(now);
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayKey = toDateKey(yesterday.getTime());
+
+      const studiedToday = uniqueDays.has(todayKey);
+      if (!studiedToday && !uniqueDays.has(yesterdayKey)) {
+        return { streak: 0, studiedToday: false };
+      }
+
+      let streak = 0;
+      const cursor = new Date(now);
+      if (!studiedToday) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      while (uniqueDays.has(toDateKey(cursor.getTime()))) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      return { streak, studiedToday };
+    }
+
+    function getTodayMinutes() {
+      const todayKey = toDateKey(Date.now());
+      return state.sessions
+        .filter((s) => toDateKey(s.createdAt) === todayKey)
+        .reduce((sum, s) => sum + (Number(s.duration) || 0), 0);
+    }
+
+    function getStartOfWeek() {
+      const now = new Date();
+      const day = now.getDay();
+      const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(now.getFullYear(), now.getMonth(), diff);
+      monday.setHours(0, 0, 0, 0);
+      return monday.getTime();
+    }
+
+    function getWeeklySessions() {
+      const weekStart = getStartOfWeek();
+      return state.sessions.filter((s) => s.createdAt >= weekStart);
+    }
+
+    function computeSubjectStats() {
+      const map = {};
+      for (const s of state.sessions) {
+        const key = s.subject.trim();
+        if (!map[key]) {
+          map[key] = {
+            subject: key,
+            totalMinutes: 0,
+            confidenceSum: 0,
+            count: 0,
+            lastStudied: s.createdAt,
+            weakestTopic: s.topic,
+            lowestTopicConfidence: Number(s.confidence) || 3
+          };
+        }
+        map[key].totalMinutes += Number(s.duration) || 0;
+        map[key].confidenceSum += Number(s.confidence) || 3;
+        map[key].count += 1;
+        if (s.createdAt > map[key].lastStudied) {
+          map[key].lastStudied = s.createdAt;
+        }
+        if ((Number(s.confidence) || 3) <= map[key].lowestTopicConfidence) {
+          map[key].lowestTopicConfidence = Number(s.confidence) || 3;
+          map[key].weakestTopic = s.topic;
+        }
+      }
+
+      const subjects = Object.values(map);
+      if (subjects.length === 0) return [];
+
+      const maxMinutes = Math.max(...subjects.map((item) => item.totalMinutes), 1);
+      const now = Date.now();
+      const dayMs = 1000 * 60 * 60 * 24;
+
+      return subjects
+        .map((item) => {
+          const avgConfidence = item.confidenceSum / item.count;
+          const lowConfidenceFactor = (6 - avgConfidence) / 5;
+          const lowTimeFactor = 1 - item.totalMinutes / maxMinutes;
+          const daysSince = Math.max(0, (now - item.lastStudied) / dayMs);
+          const recencyFactor = Math.min(daysSince / 7, 1);
+
+          const priorityScore = Math.round(
+            (lowConfidenceFactor * 0.45 + lowTimeFactor * 0.35 + recencyFactor * 0.2) * 100
+          );
+
+          return {
+            ...item,
+            hours: Number((item.totalMinutes / 60).toFixed(1)),
+            avgConfidence: avgConfidence.toFixed(1),
+            daysSince: Math.floor(daysSince),
+            priorityScore
+          };
+        })
+        .sort((a, b) => b.priorityScore - a.priorityScore);
+    }
+
+    function renderSummaryAndPlan() {
+      const { streak, studiedToday } = calculateDailyStreak();
+      document.getElementById("streakCountText").textContent = `${streak} Day${streak === 1 ? "" : "s"}`;
+      document.getElementById("streakSubtext").textContent = studiedToday
+        ? "Completed today! 🔥"
+        : streak > 0
+        ? "Study today to keep streak"
+        : "Log today to start";
+
+      const weeklySessions = getWeeklySessions();
+      const weeklyMinutes = weeklySessions.reduce((sum, s) => sum + (Number(s.duration) || 0), 0);
+      const weeklyHours = weeklyMinutes / 60;
+      const goalHours = state.weeklyGoalHours;
+      const pct = Math.min(100, Math.round((weeklyHours / goalHours) * 100));
+
+      const remainingMinutes = Math.max(0, Math.round(goalHours * 60 - weeklyMinutes));
+      const todayDay = new Date().getDay();
+      const daysLeftInWeek = todayDay === 0 ? 1 : 8 - todayDay;
+      const dailyTargetMins = Math.ceil(remainingMinutes / daysLeftInWeek);
+
+      const todayMins = getTodayMinutes();
+      document.getElementById("todayMinutesText").textContent = `${todayMins} mins`;
       document.getElementById("todayPaceSubtext").textContent =
         todayMins >= dailyTargetMins && dailyTargetMins > 0
           ? "Daily pace hit! ✅"
           : `Pace target: ${dailyTargetMins} mins/day`;
 
-      document.getElementById("weeklyHoursText").textContent = `${weeklyHours.toFixed(1)} hrs`; document.getElementById("weeklyTargetSubtext").textContent = `Target: ${goalHours.toFixed(1)} hrs`;
-      document.getElementById("goalPercentText").textContent = `${pct}\%`; document.getElementById("goalProgressBar").style.width = `${pct}%`;
+      document.getElementById("weeklyHoursText").textContent = `${weeklyHours.toFixed(1)} hrs`;
+      document.getElementById("weeklyTargetSubtext").textContent = `Target: ${goalHours.toFixed(1)} hrs`;
+      document.getElementById("goalPercentText").textContent = `${pct}%`;
+      document.getElementById("goalProgressBar").style.width = `${pct}%`;
       document.getElementById("goalHoursInput").value = goalHours;
       document.getElementById("dailyNeededPill").textContent =
         remainingMinutes === 0 ? "Weekly goal met!" : `Today's pace: ${dailyTargetMins} mins`;
 
-      // Exam Countdown
       const examDaysEl = document.getElementById("examDaysText");
       const examSubEl = document.getElementById("examNameSubtext");
       document.getElementById("examNameInput").value = state.examName;
@@ -660,7 +783,6 @@
         examSubEl.textContent = "Configure date below";
       }
 
-      // Subject Attention & Smart Revision Plan
       const ranked = computeSubjectStats();
       const badgeEl = document.getElementById("weakSubjectBadge");
       const listEl = document.getElementById("weakSubjectList");
@@ -717,7 +839,7 @@
               </div>
               <button
                 type="button"
-                onclick="prefillSprint('${escapeJs(item.subject)}', '${escapeJs(focusTopic)}',${suggestedMins})"
+                onclick="prefillSprint('${escapeJs(item.subject)}', '${escapeJs(focusTopic)}', ${suggestedMins})"
                 class="no-print mt-3 w-full py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-medium transition"
               >
                 Start ${suggestedMins}m Sprint →
@@ -788,7 +910,9 @@
       const doneCount = state.syllabus.filter((c) => c.done).length;
       const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
 
-      document.getElementById("syllabusPercentText").textContent = `${pct}\%`; document.getElementById("syllabusSubtext").textContent = `${doneCount} of ${total} chapters`; document.getElementById("syllabusProgressBar").style.width = `${pct}%`;
+      document.getElementById("syllabusPercentText").textContent = `${pct}%`;
+      document.getElementById("syllabusSubtext").textContent = `${doneCount} of ${total} chapters`;
+      document.getElementById("syllabusProgressBar").style.width = `${pct}%`;
 
       const listEl = document.getElementById("syllabusList");
       if (total === 0) {
@@ -891,7 +1015,34 @@
       select.innerHTML =
         `<option value="ALL">All Subjects</option>` +
         uniqueSubjects
-          .map((subj) => `<option value="${escapeHtml(subj)}">${escapeHtml(subj)}</option>`) .join("");  if (uniqueSubjects.includes(currentVal)) { select.value = currentVal; } else { select.value = "ALL"; } }  function renderSessionsTable() { const tbody = document.getElementById("sessionsTableBody"); const summary = document.getElementById("filterSummary"); const selectedSubject = document.getElementById("subjectFilterSelect").value; const searchQuery = document.getElementById("topicSearchInput").value.trim().toLowerCase();  const filtered = [...state.sessions] .sort((a, b) => b.createdAt - a.createdAt) .filter((s) => { const matchesSubject = selectedSubject === "ALL" \vert{}\vert{} s.subject.trim() === selectedSubject; const matchesSearch = !searchQuery \vert{}\vert{} s.topic.toLowerCase().includes(searchQuery) \vert{}\vert{} s.subject.toLowerCase().includes(searchQuery); return matchesSubject && matchesSearch; });  summary.textContent = `Showing ${filtered.length} of ${state.sessions.length} session${
+          .map((subj) => `<option value="${escapeHtml(subj)}">${escapeHtml(subj)}</option>`)
+          .join("");
+
+      if (uniqueSubjects.includes(currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = "ALL";
+      }
+    }
+
+    function renderSessionsTable() {
+      const tbody = document.getElementById("sessionsTableBody");
+      const summary = document.getElementById("filterSummary");
+      const selectedSubject = document.getElementById("subjectFilterSelect").value;
+      const searchQuery = document.getElementById("topicSearchInput").value.trim().toLowerCase();
+
+      const filtered = [...state.sessions]
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .filter((s) => {
+          const matchesSubject = selectedSubject === "ALL" || s.subject.trim() === selectedSubject;
+          const matchesSearch =
+            !searchQuery ||
+            s.topic.toLowerCase().includes(searchQuery) ||
+            s.subject.toLowerCase().includes(searchQuery);
+          return matchesSubject && matchesSearch;
+        });
+
+      summary.textContent = `Showing ${filtered.length} of ${state.sessions.length} session${
         state.sessions.length === 1 ? "" : "s"
       }`;
 
@@ -920,7 +1071,8 @@
             <td class="py-3 pr-3 font-medium text-white print-card">${escapeHtml(s.subject)}</td>
             <td class="py-3 px-3 text-slate-300 print-muted">
               <div class="flex flex-wrap items-center gap-2">
-                <span>${escapeHtml(s.topic)}</span>${
+                <span>${escapeHtml(s.topic)}</span>
+                ${
                   needsRecall
                     ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">Needs Recall</span>`
                     : ""
@@ -954,4 +1106,244 @@
               </button>
             </td>
           </tr>
-        
+        `;
+        })
+        .join("");
+    }
+
+    function adjustConfidence(id, delta) {
+      state.sessions = state.sessions.map((s) => {
+        if (s.id !== id) return s;
+        const nextConf = Math.min(5, Math.max(1, (Number(s.confidence) || 3) + delta));
+        return { ...s, confidence: nextConf };
+      });
+      saveState();
+      renderAll();
+    }
+
+    function deleteSession(id) {
+      state.sessions = state.sessions.filter((s) => s.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function renderAll() {
+      renderSummaryAndPlan();
+      renderSubjectTargets();
+      renderChart();
+      renderSyllabus();
+      updateSubjectFilterOptions();
+      renderSessionsTable();
+    }
+
+    document.getElementById("sessionForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subject = document.getElementById("subjectInput").value.trim();
+      const topic = document.getElementById("topicInput").value.trim();
+      const duration = Number(document.getElementById("durationInput").value);
+      const confidence = Number(document.getElementById("confidenceInput").value);
+
+      if (!subject || !topic || duration <= 0) return;
+
+      state.sessions.push({
+        id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
+        subject,
+        topic,
+        duration,
+        confidence,
+        createdAt: Date.now()
+      });
+
+      saveState();
+      document.getElementById("topicInput").value = "";
+      renderAll();
+    });
+
+    document.getElementById("subjectTargetForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subj = document.getElementById("targetSubjectNameInput").value.trim();
+      const hrs = Number(document.getElementById("targetSubjectHoursInput").value);
+      if (!subj || hrs <= 0) return;
+
+      state.subjectTargets = { ...(state.subjectTargets || {}), [subj]: hrs };
+      saveState();
+      document.getElementById("targetSubjectNameInput").value = "";
+      document.getElementById("targetSubjectHoursInput").value = "";
+      renderAll();
+    });
+
+    document.getElementById("syllabusForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subject = document.getElementById("syllabusSubjectInput").value.trim();
+      const chapter = document.getElementById("syllabusChapterInput").value.trim();
+      if (!subject || !chapter) return;
+
+      state.syllabus.push({
+        id: "syl-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+        subject,
+        chapter,
+        done: false
+      });
+
+      saveState();
+      document.getElementById("syllabusChapterInput").value = "";
+      renderAll();
+    });
+
+    document.getElementById("goalForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = Number(document.getElementById("goalHoursInput").value);
+      if (val > 0) {
+        state.weeklyGoalHours = val;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("examForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.examName = document.getElementById("examNameInput").value.trim();
+      state.examDate = document.getElementById("examDateInput").value;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("subjectFilterSelect").addEventListener("change", renderSessionsTable);
+    document.getElementById("topicSearchInput").addEventListener("input", renderSessionsTable);
+
+    document.getElementById("printSummaryBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("exportBackupBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `studysprint-backup-${toDateKey(Date.now())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importBackupInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          state = {
+            weeklyGoalHours: Number(parsed.weeklyGoalHours) > 0 ? Number(parsed.weeklyGoalHours) : 20,
+            examName: typeof parsed.examName === "string" ? parsed.examName : "",
+            examDate: typeof parsed.examDate === "string" ? parsed.examDate : "",
+            subjectTargets:
+              parsed.subjectTargets && typeof parsed.subjectTargets === "object"
+                ? parsed.subjectTargets
+                : {},
+            sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+            syllabus: Array.isArray(parsed.syllabus) ? parsed.syllabus : []
+          };
+          saveState();
+          renderAll();
+          alert("Backup restored successfully!");
+        } catch {
+          alert("Invalid backup file. Please select a StudySprint .json backup.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("loadDemoBtn").addEventListener("click", () => {
+      const now = Date.now();
+      const day = 1000 * 60 * 60 * 24;
+      const futureExam = new Date(now + 21 * day).toISOString().split("T")[0];
+
+      state = {
+        weeklyGoalHours: 20,
+        examName: "Final Board Exams",
+        examDate: futureExam,
+        subjectTargets: {
+          Physics: 6,
+          Mathematics: 6,
+          Chemistry: 4,
+          "Computer Science": 4
+        },
+        sessions: [
+          {
+            id: "demo-1",
+            subject: "Physics",
+            topic: "Electrostatics & Gauss Law",
+            duration: 60,
+            confidence: 2,
+            createdAt: now - 3 * day
+          },
+          {
+            id: "demo-2",
+            subject: "Chemistry",
+            topic: "Aldehydes & Ketones",
+            duration: 45,
+            confidence: 2,
+            createdAt: now - 2 * day
+          },
+          {
+            id: "demo-3",
+            subject: "Mathematics",
+            topic: "Vector Algebra & 3D Geometry",
+            duration: 90,
+            confidence: 4,
+            createdAt: now - 1 * day
+          },
+          {
+            id: "demo-4",
+            subject: "Computer Science",
+            topic: "Python Stack & SQL Queries",
+            duration: 75,
+            confidence: 5,
+            createdAt: now
+          }
+        ],
+        syllabus: [
+          { id: "syl-1", subject: "Physics", chapter: "Electrostatics & Capacitance", done: true },
+          { id: "syl-2", subject: "Physics", chapter: "Current Electricity", done: false },
+          { id: "syl-3", subject: "Mathematics", chapter: "Vector Algebra & 3D Geometry", done: true },
+          { id: "syl-4", subject: "Chemistry", chapter: "Aldehydes, Ketones & Carboxylic Acids", done: false },
+          { id: "syl-5", subject: "Computer Science", chapter: "SQL Joins & Python Connectivity", done: true }
+        ]
+      };
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", () => {
+      if (confirm("Reset all study sessions, daily streak, syllabus chapters, and exam countdown?")) {
+        state = {
+          weeklyGoalHours: 20,
+          examName: "",
+          examDate: "",
+          subjectTargets: {},
+          sessions: [],
+          syllabus: []
+        };
+        saveState();
+        renderAll();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
