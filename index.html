@@ -17,6 +17,7 @@
       body {
         background: #ffffff !important;
         color: #0f172a !important;
+        padding-bottom: 0 !important;
       }
       .print-card {
         background: #ffffff !important;
@@ -30,7 +31,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen pb-20">
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
   <div class="max-w-7xl mx-auto px-4 py-6">
     <!-- Top Header -->
     <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-6 border-b border-slate-800 print-card">
@@ -84,10 +85,10 @@
       </div>
     </header>
 
-    <!-- Student Profile Card + SP & Level + Quick Doubt Search -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
-      <!-- Profile & Avatar Box -->
-      <div class="lg:col-span-2 bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/40 border border-slate-800 rounded-2xl p-5 print-card">
+    <!-- SUB-PAGE 1: DASHBOARD (Profile + Total SP + KPI Cards) -->
+    <main id="page-dashboard" class="subpage-panel print-show-all space-y-6 mt-6">
+      <!-- Profile & Avatar + Total SP Box -->
+      <section class="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/40 border border-slate-800 rounded-2xl p-5 print-card">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-4">
             <div class="relative shrink-0">
@@ -123,7 +124,7 @@
           </div>
         </div>
 
-        <!-- Name & Avatar Picker Controls -->
+        <!-- Name & Avatar Picker -->
         <div class="no-print mt-4 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-1">
             <input
@@ -150,128 +151,65 @@
             <button type="button" data-avatar="🦉" class="avatar-btn w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base flex items-center justify-center">🦉</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Quick Doubt & Concept Search Box -->
-      <div class="no-print bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <h2 class="text-base font-semibold text-white">Doubt & Concept Search</h2>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
-              Notes + Google
-            </span>
+      <!-- Top KPI Summary Cards -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div class="bg-gradient-to-br from-amber-950/40 to-slate-900 border border-amber-500/30 rounded-2xl p-4 print-card">
+          <p class="text-xs uppercase tracking-wider text-amber-300/90 print-muted">Daily Streak</p>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <p id="streakCountText" class="text-2xl font-bold text-amber-400 print-card">0 Days</p>
+            <span class="no-print text-base">🔥</span>
           </div>
-          <p class="text-xs text-slate-400 mb-3">
-            Search your saved doubts, chapters & topics—or jump straight to Google for a deeper explanation.
-          </p>
+          <p id="streakSubtext" class="text-xs text-slate-400 print-muted mt-1">Log today to start</p>
+        </div>
 
-          <div class="flex gap-2">
-            <input
-              id="doubtSearchQueryInput"
-              type="text"
-              placeholder="e.g., Gauss law, Vector dot product..."
-              class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
-            />
-            <button
-              type="button"
-              id="openGoogleSearchBtn"
-              class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition shrink-0"
-              title="Search on Google in a new tab"
-            >
-              Google ↗
-            </button>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
+          <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Studied Today</p>
+          <p id="todayMinutesText" class="text-2xl font-bold text-emerald-400 mt-1.5 print-card">0 mins</p>
+          <p id="todayPaceSubtext" class="text-xs text-slate-400 print-muted mt-1">Pace: 171 mins/day</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
+          <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Logged Week</p>
+          <p id="weeklyHoursText" class="text-2xl font-bold text-white mt-1.5 print-card">0.0 hrs</p>
+          <p id="weeklyTargetSubtext" class="text-xs text-slate-400 print-muted mt-1">Target: 20.0 hrs</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
+          <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Weekly Goal</p>
+          <p id="goalPercentText" class="text-2xl font-bold text-indigo-400 mt-1.5 print-card">0%</p>
+          <div class="no-print w-full bg-slate-800 h-2 rounded-full mt-2 overflow-hidden">
+            <div id="goalProgressBar" class="bg-indigo-500 h-full transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
 
-        <div id="doubtSearchResults" class="mt-3 space-y-1.5 max-h-32 overflow-y-auto text-xs">
-          <p class="text-slate-500">Type a topic or doubt to search your saved notes.</p>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
+          <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Exam Left</p>
+          <p id="examDaysText" class="text-2xl font-bold text-emerald-400 mt-1.5 print-card">Set Exam</p>
+          <p id="examNameSubtext" class="text-xs text-slate-400 print-muted mt-1">Configure date</p>
         </div>
-      </div>
-    </section>
 
-    <!-- Sub-Page Navigation Bar (Dashboard / Sprint & Log / Syllabus & Doubts / History) -->
-    <nav class="no-print flex items-center gap-2 overflow-x-auto py-3 mt-5 border-b border-slate-800">
-      <button
-        type="button"
-        data-tab="dashboard"
-        class="nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white whitespace-nowrap transition"
-      >
-        Dashboard
-      </button>
-      <button
-        type="button"
-        data-tab="sprint"
-        class="nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 whitespace-nowrap transition"
-      >
-        Timer & Logger
-      </button>
-      <button
-        type="button"
-        data-tab="syllabus"
-        class="nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 whitespace-nowrap transition"
-      >
-        Syllabus & Doubts
-      </button>
-      <button
-        type="button"
-        data-tab="history"
-        class="nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 whitespace-nowrap transition"
-      >
-        Session History
-      </button>
-    </nav>
-
-    <!-- Top KPI Summary Cards (Always visible across tabs) -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 mt-6">
-      <div class="bg-gradient-to-br from-amber-950/40 to-slate-900 border border-amber-500/30 rounded-2xl p-4 print-card">
-        <p class="text-xs uppercase tracking-wider text-amber-300/90 print-muted">Daily Streak</p>
-        <div class="flex items-baseline gap-2 mt-1.5">
-          <p id="streakCountText" class="text-2xl font-bold text-amber-400 print-card">0 Days</p>
-          <span class="no-print text-base">🔥</span>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
+          <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Syllabus Done</p>
+          <p id="syllabusPercentText" class="text-2xl font-bold text-cyan-400 mt-1.5 print-card">0%</p>
+          <p id="syllabusSubtext" class="text-xs text-slate-400 print-muted mt-1">0 of 0 chapters</p>
         </div>
-        <p id="streakSubtext" class="text-xs text-slate-400 print-muted mt-1">Log today to start</p>
+      </section>
+    </main>
+
+    <!-- SUB-PAGE 2: PLANNER (Smart Daily Revision Plan + Subject-Wise Hour Targets + Today's Key Takeaway) -->
+    <section id="page-planner" class="subpage-panel print-show-all hidden space-y-6 mt-6">
+      <div class="border-b border-slate-800 pb-3">
+        <h2 class="text-xl font-bold text-white">Study Planner &amp; Takeaway</h2>
+        <p class="text-xs text-slate-400">Daily revision blocks, subject hour targets, and your key takeaway</p>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
-        <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Studied Today</p>
-        <p id="todayMinutesText" class="text-2xl font-bold text-emerald-400 mt-1.5 print-card">0 mins</p>
-        <p id="todayPaceSubtext" class="text-xs text-slate-400 print-muted mt-1">Pace: 171 mins/day</p>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
-        <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Logged Week</p>
-        <p id="weeklyHoursText" class="text-2xl font-bold text-white mt-1.5 print-card">0.0 hrs</p>
-        <p id="weeklyTargetSubtext" class="text-xs text-slate-400 print-muted mt-1">Target: 20.0 hrs</p>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
-        <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Weekly Goal</p>
-        <p id="goalPercentText" class="text-2xl font-bold text-indigo-400 mt-1.5 print-card">0%</p>
-        <div class="no-print w-full bg-slate-800 h-2 rounded-full mt-2 overflow-hidden">
-          <div id="goalProgressBar" class="bg-indigo-500 h-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
-        <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Exam Left</p>
-        <p id="examDaysText" class="text-2xl font-bold text-emerald-400 mt-1.5 print-card">Set Exam</p>
-        <p id="examNameSubtext" class="text-xs text-slate-400 print-muted mt-1">Configure date</p>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 print-card">
-        <p class="text-xs uppercase tracking-wider text-slate-400 print-muted">Syllabus Done</p>
-        <p id="syllabusPercentText" class="text-2xl font-bold text-cyan-400 mt-1.5 print-card">0%</p>
-        <p id="syllabusSubtext" class="text-xs text-slate-400 print-muted mt-1">0 of 0 chapters</p>
-      </div>
-    </section>
-
-    <!-- TAB 1: DASHBOARD -->
-    <div id="tab-dashboard" class="tab-panel print-show-all space-y-6 mt-8">
       <!-- Smart Daily Revision Planner -->
       <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/30 border border-emerald-500/30 rounded-2xl p-6 print-card">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-lg font-semibold text-white print-card">Smart Daily Revision Plan</h2>
+            <h3 class="text-lg font-semibold text-white print-card">Smart Daily Revision Plan</h3>
             <p class="text-xs text-slate-400 print-muted">
               Auto-prioritized study blocks based on low confidence, study gaps, and syllabus progress
             </p>
@@ -292,35 +230,15 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h2 class="text-base font-semibold text-white print-card">Subject-Wise Hour Targets</h2>
+            <h3 class="text-base font-semibold text-white print-card">Subject-Wise Hour Targets</h3>
             <p class="text-xs text-slate-400 print-muted">Logged hours compared against your target per subject</p>
           </div>
           <span id="subjectTargetsCountBadge" class="text-xs text-slate-400 print-muted">0 targets</span>
         </div>
         <div id="subjectTargetsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <p class="text-sm text-slate-500 sm:col-span-2 print-muted">
-            Set a subject target in Timer & Logger or load sample data to see progress bars per subject.
+            Set a subject target in Timer &amp; Log or load sample data to see progress bars per subject.
           </p>
-        </div>
-      </div>
-
-      <!-- Charts & Priority Subject Row -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="no-print bg-slate-900 border border-slate-800 rounded-2xl p-6">
-          <h2 class="text-base font-semibold text-white mb-3">Time Split by Subject (Hours)</h2>
-          <div class="h-60">
-            <canvas id="subjectChart"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-semibold text-white print-card">Subject Attention Score</h2>
-            <span id="weakSubjectBadge" class="text-xs text-amber-300 font-medium">Top Priority: —</span>
-          </div>
-          <div id="weakSubjectList" class="space-y-3 text-sm">
-            <p class="text-slate-400 print-muted">No study data logged yet.</p>
-          </div>
         </div>
       </div>
 
@@ -328,7 +246,7 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2.5">
           <div>
-            <h2 class="text-base font-semibold text-white print-card">Today's Key Takeaway</h2>
+            <h3 class="text-base font-semibold text-white print-card">Today's Key Takeaway</h3>
             <p class="text-xs text-slate-400 print-muted">
               Jot down what clicked today, key formulas, or your next focus before signing off
             </p>
@@ -338,20 +256,25 @@
         <textarea
           id="dailyTakeawayInput"
           rows="2"
-          placeholder="e.g., Finished Gauss Law derivations and cross-product practice; revise Aldehyde reactions tomorrow morning."
+          placeholder="e.g., Finished today's concepts and practice questions; revise weaker topics tomorrow."
           class="no-print w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
         ></textarea>
         <p id="dailyTakeawayPrintView" class="hidden print:block text-sm text-slate-800 mt-1"></p>
       </div>
-    </div>
+    </section>
 
-    <!-- TAB 2: TIMER & LOGGER -->
-    <div id="tab-sprint" class="tab-panel print-show-all hidden space-y-6 mt-8">
+    <!-- SUB-PAGE 3: TIMER & LOGGER -->
+    <section id="page-sprint" class="subpage-panel print-show-all hidden space-y-6 mt-6">
+      <div class="border-b border-slate-800 pb-3">
+        <h2 class="text-xl font-bold text-white">Timer &amp; Session Logger</h2>
+        <p class="text-xs text-slate-400">Run study or break timers, log sessions for +5 SP each, and set exam/hour goals</p>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Sprint & Break Timer -->
         <div class="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/30 rounded-2xl p-6">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-lg font-semibold text-white">Sprint & Break Timer</h2>
+            <h3 class="text-lg font-semibold text-white">Sprint &amp; Break Timer</h3>
             <span id="timerStatusBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
               Study • Ready
             </span>
@@ -411,7 +334,7 @@
         <!-- Log Study Session (+5 SP) -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-semibold text-white">Log Study Session</h2>
+            <h3 class="text-lg font-semibold text-white">Log Study Session</h3>
             <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-semibold">
               +5 SP each
             </span>
@@ -423,7 +346,7 @@
                 id="subjectInput"
                 type="text"
                 required
-                placeholder="e.g., Physics, Mathematics, Chemistry"
+                placeholder="e.g., Accountancy, Physics, Economics"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
               />
             </div>
@@ -434,7 +357,7 @@
                 id="topicInput"
                 type="text"
                 required
-                placeholder="e.g., Vector Algebra, Electrostatics"
+                placeholder="e.g., Ledger Posting, Demand Elasticity"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
               />
             </div>
@@ -480,7 +403,7 @@
         <!-- Weekly Goal, Subject Target & Exam Countdown -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
           <div>
-            <h2 class="text-base font-semibold text-white mb-2.5">Weekly Study Target (Hours)</h2>
+            <h3 class="text-base font-semibold text-white mb-2.5">Weekly Study Target (Hours)</h3>
             <form id="goalForm" class="flex gap-2.5">
               <input
                 id="goalHoursInput"
@@ -501,13 +424,13 @@
           </div>
 
           <div class="pt-4 border-t border-slate-800">
-            <h2 class="text-base font-semibold text-white mb-2.5">Subject Hour Target</h2>
+            <h3 class="text-base font-semibold text-white mb-2.5">Subject Hour Target</h3>
             <form id="subjectTargetForm" class="space-y-2.5">
               <input
                 id="targetSubjectNameInput"
                 type="text"
                 required
-                placeholder="Subject (e.g., Physics)"
+                placeholder="Subject (e.g., Accountancy)"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
               />
               <div class="flex gap-2.5">
@@ -532,12 +455,21 @@
           </div>
 
           <div class="pt-4 border-t border-slate-800">
-            <h2 class="text-base font-semibold text-white mb-2.5">Exam Countdown</h2>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-base font-semibold text-white">Exam Countdown</h3>
+              <button
+                type="button"
+                id="clearExamBtn"
+                class="text-xs text-slate-400 hover:text-rose-300"
+              >
+                Clear
+              </button>
+            </div>
             <form id="examForm" class="space-y-2.5">
               <input
                 id="examNameInput"
                 type="text"
-                placeholder="Exam name (e.g., Board Finals)"
+                placeholder="Exam name (e.g., Semester Finals)"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
               />
               <div class="flex gap-2.5">
@@ -554,18 +486,61 @@
                 </button>
               </div>
             </form>
+            <p id="examPreviewText" class="text-xs text-slate-400 mt-2">
+              No exam date set yet — pick a date above and tap Set.
+            </p>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- TAB 3: SYLLABUS & DOUBTS -->
-    <div id="tab-syllabus" class="tab-panel print-show-all hidden space-y-6 mt-8">
+    <!-- SUB-PAGE 4: SYLLABUS & DOUBT SEARCH -->
+    <section id="page-syllabus" class="subpage-panel print-show-all hidden space-y-6 mt-6">
+      <div class="border-b border-slate-800 pb-3">
+        <h2 class="text-xl font-bold text-white">Syllabus, Doubts &amp; Concept Search</h2>
+        <p class="text-xs text-slate-400">Search notes or Google, check off chapters, and record doubts</p>
+      </div>
+
+      <!-- Quick Doubt & Concept Search Box -->
+      <div class="no-print bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+          <div>
+            <h3 class="text-base font-semibold text-white">Doubt &amp; Concept Search</h3>
+            <p class="text-xs text-slate-400">
+              Search your saved doubts, syllabus chapters &amp; logged topics—or open Google for a full explanation.
+            </p>
+          </div>
+          <span class="self-start sm:self-auto text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            Notes + Google
+          </span>
+        </div>
+
+        <div class="flex gap-2 mt-3">
+          <input
+            id="doubtSearchQueryInput"
+            type="text"
+            placeholder="e.g., Trial balance, Gauss law, SQL join..."
+            class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+          />
+          <button
+            type="button"
+            id="openGoogleSearchBtn"
+            class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold transition shrink-0"
+          >
+            Search Google ↗
+          </button>
+        </div>
+
+        <div id="doubtSearchResults" class="mt-3 space-y-1.5 max-h-40 overflow-y-auto text-xs">
+          <p class="text-slate-500">Type a topic or doubt to search your saved study items.</p>
+        </div>
+      </div>
+
       <!-- Interactive Syllabus & Chapter Checklist -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-lg font-semibold text-white print-card">Syllabus & Chapter Checklist</h2>
+            <h3 class="text-lg font-semibold text-white print-card">Syllabus &amp; Chapter Checklist</h3>
             <p class="text-xs text-slate-400 print-muted">Track chapter completion across subjects</p>
           </div>
           <div class="no-print w-full sm:w-44">
@@ -580,14 +555,14 @@
             id="syllabusSubjectInput"
             type="text"
             required
-            placeholder="Subject (e.g., Physics)"
+            placeholder="Subject (e.g., Accountancy)"
             class="sm:col-span-2 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
           />
           <input
             id="syllabusChapterInput"
             type="text"
             required
-            placeholder="Chapter name (e.g., Ray Optics)"
+            placeholder="Chapter (e.g., Partnership Accounts)"
             class="sm:col-span-2 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
           />
           <button
@@ -607,7 +582,7 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-lg font-semibold text-white print-card">Mistake & Doubt Notebook</h2>
+            <h3 class="text-lg font-semibold text-white print-card">Mistake &amp; Doubt Notebook</h3>
             <p class="text-xs text-slate-400 print-muted">Capture tricky formulas, errors, or questions to clear up</p>
           </div>
           <span id="openDoubtsBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
@@ -620,7 +595,7 @@
             id="doubtSubjectInput"
             type="text"
             required
-            placeholder="Subject (e.g., Chemistry)"
+            placeholder="Subject (e.g., Economics)"
             class="sm:col-span-2 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
           />
           <input
@@ -642,14 +617,40 @@
           <p class="text-sm text-slate-500 print-muted">No doubts or mistakes logged yet.</p>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- TAB 4: SESSION HISTORY -->
-    <div id="tab-history" class="tab-panel print-show-all hidden space-y-6 mt-8">
+    <!-- SUB-PAGE 5: ANALYTICS & HISTORY (Time Split Chart + Subject Attention Score + Session History) -->
+    <section id="page-analytics" class="subpage-panel print-show-all hidden space-y-6 mt-6">
+      <div class="border-b border-slate-800 pb-3">
+        <h2 class="text-xl font-bold text-white">Analytics &amp; Session History</h2>
+        <p class="text-xs text-slate-400">Subject time split, attention scores, and full study session log</p>
+      </div>
+
+      <!-- Charts & Priority Subject Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="no-print bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <h3 class="text-base font-semibold text-white mb-3">Time Split by Subject (Hours)</h3>
+          <div class="h-60">
+            <canvas id="subjectChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-semibold text-white print-card">Subject Attention Score</h3>
+            <span id="weakSubjectBadge" class="text-xs text-amber-300 font-medium">Top Priority: —</span>
+          </div>
+          <div id="weakSubjectList" class="space-y-3 text-sm">
+            <p class="text-slate-400 print-muted">No study data logged yet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Study Session History -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 print-card">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-lg font-semibold text-white print-card">Study Session History</h2>
+            <h3 class="text-lg font-semibold text-white print-card">Study Session History</h3>
             <span id="filterSummary" class="text-xs text-slate-400 print-muted">0 sessions</span>
           </div>
 
@@ -692,41 +693,44 @@
             <tbody id="sessionsTableBody" class="divide-y divide-slate-800/70">
               <tr>
                 <td colspan="5" class="py-6 text-center text-slate-500 print-muted">
-                  Start by logging a study sprint or tapping Load Sample Data.
+                  Start by logging a study sprint (+5 SP) or tapping Load Sample Data.
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
   </div>
 
-  <!-- Bottom App Navigation Bar (Mobile-friendly sub-pages) -->
+  <!-- ONLY Bottom Bar Sub-Page Navigation -->
   <div class="no-print fixed bottom-0 inset-x-0 bg-slate-950/95 backdrop-blur border-t border-slate-800 z-30">
-    <div class="max-w-3xl mx-auto grid grid-cols-4 text-center">
-      <button type="button" data-tab="dashboard" class="bottom-nav-btn py-2.5 text-xs font-semibold text-indigo-400">
+    <div class="max-w-4xl mx-auto grid grid-cols-5 text-center">
+      <button type="button" data-page="dashboard" class="bottom-page-btn py-3 text-[11px] sm:text-xs font-semibold text-indigo-400 border-t-2 border-indigo-400">
         Dashboard
       </button>
-      <button type="button" data-tab="sprint" class="bottom-nav-btn py-2.5 text-xs font-medium text-slate-400 hover:text-white">
-        Timer & Log
+      <button type="button" data-page="planner" class="bottom-page-btn py-3 text-[11px] sm:text-xs font-medium text-slate-400 hover:text-white border-t-2 border-transparent">
+        Planner
       </button>
-      <button type="button" data-tab="syllabus" class="bottom-nav-btn py-2.5 text-xs font-medium text-slate-400 hover:text-white">
+      <button type="button" data-page="sprint" class="bottom-page-btn py-3 text-[11px] sm:text-xs font-medium text-slate-400 hover:text-white border-t-2 border-transparent">
+        Timer &amp; Log
+      </button>
+      <button type="button" data-page="syllabus" class="bottom-page-btn py-3 text-[11px] sm:text-xs font-medium text-slate-400 hover:text-white border-t-2 border-transparent">
         Syllabus
       </button>
-      <button type="button" data-tab="history" class="bottom-nav-btn py-2.5 text-xs font-medium text-slate-400 hover:text-white">
+      <button type="button" data-page="analytics" class="bottom-page-btn py-3 text-[11px] sm:text-xs font-medium text-slate-400 hover:text-white border-t-2 border-transparent">
         History
       </button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "studysprint_data_v6";
+    const STORAGE_KEY = "studysprint_data_v8";
 
     const defaultState = {
       studentName: "Syeda Madeeha",
       avatar: "👩‍🎓",
-      activeTab: "dashboard",
+      activePage: "dashboard",
       weeklyGoalHours: 20,
       examName: "",
       examDate: "",
@@ -750,6 +754,8 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem("studysprint_data_v7") ||
+          localStorage.getItem("studysprint_data_v6") ||
           localStorage.getItem("studysprint_data_v5") ||
           localStorage.getItem("studysprint_data_v4") ||
           localStorage.getItem("studysprint_data_v3") ||
@@ -757,14 +763,16 @@
           localStorage.getItem("studysprint_data_v1");
         if (!raw) return { ...defaultState };
         const parsed = JSON.parse(raw);
+        let savedPage = parsed.activePage || parsed.activeTab || "dashboard";
+        if (savedPage === "history") savedPage = "analytics";
         return {
           studentName:
             typeof parsed.studentName === "string" && parsed.studentName.trim()
               ? parsed.studentName.trim()
               : "Syeda Madeeha",
           avatar: typeof parsed.avatar === "string" && parsed.avatar ? parsed.avatar : "👩‍🎓",
-          activeTab: ["dashboard", "sprint", "syllabus", "history"].includes(parsed.activeTab)
-            ? parsed.activeTab
+          activePage: ["dashboard", "planner", "sprint", "syllabus", "analytics"].includes(savedPage)
+            ? savedPage
             : "dashboard",
           weeklyGoalHours: Number(parsed.weeklyGoalHours) > 0 ? Number(parsed.weeklyGoalHours) : 20,
           examName: typeof parsed.examName === "string" ? parsed.examName : "",
@@ -800,49 +808,40 @@
       }
     }
 
-    // Sub-Page Navigation
-    function setActiveTab(tabName) {
-      const valid = ["dashboard", "sprint", "syllabus", "history"].includes(tabName)
-        ? tabName
+    function setActivePage(pageName) {
+      const valid = ["dashboard", "planner", "sprint", "syllabus", "analytics"].includes(pageName)
+        ? pageName
         : "dashboard";
-      state.activeTab = valid;
+      state.activePage = valid;
       saveState();
 
-      document.querySelectorAll(".tab-panel").forEach((panel) => {
-        if (panel.id === `tab-${valid}`) {
+      document.querySelectorAll(".subpage-panel").forEach((panel) => {
+        if (panel.id === `page-${valid}`) {
           panel.classList.remove("hidden");
         } else {
           panel.classList.add("hidden");
         }
       });
 
-      document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
-        const active = btn.dataset.tab === valid;
+      document.querySelectorAll(".bottom-page-btn").forEach((btn) => {
+        const active = btn.dataset.page === valid;
         btn.className = active
-          ? "nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white whitespace-nowrap transition"
-          : "nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 whitespace-nowrap transition";
+          ? "bottom-page-btn py-3 text-[11px] sm:text-xs font-semibold text-indigo-400 border-t-2 border-indigo-400"
+          : "bottom-page-btn py-3 text-[11px] sm:text-xs font-medium text-slate-400 hover:text-white border-t-2 border-transparent";
       });
 
-      document.querySelectorAll(".bottom-nav-btn").forEach((btn) => {
-        const active = btn.dataset.tab === valid;
-        btn.className = active
-          ? "bottom-nav-btn py-2.5 text-xs font-semibold text-indigo-400"
-          : "bottom-nav-btn py-2.5 text-xs font-medium text-slate-400 hover:text-white";
-      });
-
-      if (valid === "dashboard") {
+      if (valid === "analytics") {
         renderChart();
       }
     }
 
-    document.querySelectorAll(".nav-tab-btn, .bottom-nav-btn").forEach((btn) => {
+    document.querySelectorAll(".bottom-page-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        setActiveTab(btn.dataset.tab);
+        setActivePage(btn.dataset.page);
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
-    // Profile, Avatar & +5 SP per Session
     function renderProfileAndSP() {
       const totalSP = state.sessions.length * 5;
       const level = Math.floor(totalSP / 25) + 1;
@@ -887,13 +886,12 @@
       });
     });
 
-    // Quick Doubt Search + Google Launcher
     function renderDoubtSearch() {
       const q = document.getElementById("doubtSearchQueryInput").value.trim().toLowerCase();
       const box = document.getElementById("doubtSearchResults");
 
       if (!q) {
-        box.innerHTML = `<p class="text-slate-500">Type a topic or doubt to search your saved notes.</p>`;
+        box.innerHTML = `<p class="text-slate-500">Type a topic or doubt to search your saved study items.</p>`;
         return;
       }
 
@@ -915,12 +913,12 @@
       });
 
       if (matches.length === 0) {
-        box.innerHTML = `<p class="text-slate-400">No local matches found. Tap <strong>Google ↗</strong> to search online.</p>`;
+        box.innerHTML = `<p class="text-slate-400">No saved matches found. Tap <strong>Search Google ↗</strong> to look it up online.</p>`;
         return;
       }
 
       box.innerHTML = matches
-        .slice(0, 4)
+        .slice(0, 5)
         .map(
           (m) => `
           <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 flex items-center gap-2">
@@ -940,7 +938,6 @@
       window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, "_blank", "noopener,noreferrer");
     });
 
-    // Timer controls
     function formatTimer(secs) {
       const m = Math.floor(secs / 60);
       const s = secs % 60;
@@ -1197,6 +1194,7 @@
 
       const examDaysEl = document.getElementById("examDaysText");
       const examSubEl = document.getElementById("examNameSubtext");
+      const examPreviewEl = document.getElementById("examPreviewText");
       document.getElementById("examNameInput").value = state.examName;
       document.getElementById("examDateInput").value = state.examDate;
 
@@ -1206,20 +1204,31 @@
         today.setHours(0, 0, 0, 0);
         const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
         const label = state.examName.trim() || "Target Exam";
+        const formattedDate = target.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
 
         if (diffDays > 0) {
           examDaysEl.textContent = `${diffDays} day${diffDays === 1 ? "" : "s"}`;
           examSubEl.textContent = label;
+          examPreviewEl.textContent = `${label} set for ${formattedDate} (${diffDays} day${
+            diffDays === 1 ? "" : "s"
+          } left).`;
         } else if (diffDays === 0) {
           examDaysEl.textContent = "Today!";
           examSubEl.textContent = label;
+          examPreviewEl.textContent = `${label} is today (${formattedDate})!`;
         } else {
           examDaysEl.textContent = "Done";
           examSubEl.textContent = label;
+          examPreviewEl.textContent = `${label} date (${formattedDate}) has passed.`;
         }
       } else {
         examDaysEl.textContent = "Set Exam";
         examSubEl.textContent = "Configure date";
+        examPreviewEl.textContent = "No exam date set yet — pick a date above and tap Set.";
       }
 
       const ranked = computeSubjectStats();
@@ -1273,7 +1282,7 @@
                   <span class="text-xs font-semibold text-emerald-400">${tag}</span>
                   <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-200">${suggestedMins} mins</span>
                 </div>
-                <h3 class="font-semibold text-white text-sm print-card">${escapeHtml(item.subject)}</h3>
+                <h4 class="font-semibold text-white text-sm print-card">${escapeHtml(item.subject)}</h4>
                 <p class="text-xs text-slate-400 print-muted mt-1">Focus: ${escapeHtml(focusTopic)}</p>
               </div>
               <button
@@ -1307,7 +1316,7 @@
       if (entries.length === 0) {
         grid.innerHTML = `
           <p class="text-sm text-slate-500 sm:col-span-2 print-muted">
-            Set a subject target in Timer & Logger or load sample data to see progress bars per subject.
+            Set a subject target in Timer &amp; Log or load sample data to see progress bars per subject.
           </p>
         `;
         return;
@@ -1341,7 +1350,7 @@
       document.getElementById("topicInput").value = topic;
       document.getElementById("durationInput").value = mins;
       setTimerPreset(mins <= 25 ? 25 : mins <= 45 ? 45 : 60, "study");
-      setActiveTab("sprint");
+      setActivePage("sprint");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1668,7 +1677,6 @@
       renderSessionsTable();
     }
 
-    // Session Form (+5 SP per session)
     document.getElementById("sessionForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const subject = document.getElementById("subjectInput").value.trim();
@@ -1769,6 +1777,13 @@
       renderAll();
     });
 
+    document.getElementById("clearExamBtn").addEventListener("click", () => {
+      state.examName = "";
+      state.examDate = "";
+      saveState();
+      renderAll();
+    });
+
     document.getElementById("recallOnlyBtn").addEventListener("click", () => {
       recallOnlyFilter = !recallOnlyFilter;
       renderSessionsTable();
@@ -1798,14 +1813,16 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result));
+          let savedPage = parsed.activePage || parsed.activeTab || "dashboard";
+          if (savedPage === "history") savedPage = "analytics";
           state = {
             studentName:
               typeof parsed.studentName === "string" && parsed.studentName.trim()
                 ? parsed.studentName.trim()
                 : "Syeda Madeeha",
             avatar: typeof parsed.avatar === "string" && parsed.avatar ? parsed.avatar : "👩‍🎓",
-            activeTab: ["dashboard", "sprint", "syllabus", "history"].includes(parsed.activeTab)
-              ? parsed.activeTab
+            activePage: ["dashboard", "planner", "sprint", "syllabus", "analytics"].includes(savedPage)
+              ? savedPage
               : "dashboard",
             weeklyGoalHours: Number(parsed.weeklyGoalHours) > 0 ? Number(parsed.weeklyGoalHours) : 20,
             examName: typeof parsed.examName === "string" ? parsed.examName : "",
@@ -1821,7 +1838,7 @@
           };
           saveState();
           renderAll();
-          setActiveTab(state.activeTab);
+          setActivePage(state.activePage);
           alert("Backup restored successfully!");
         } catch {
           alert("Invalid backup file. Please select a StudySprint .json backup.");
@@ -1839,39 +1856,39 @@
       state = {
         studentName: state.studentName || "Syeda Madeeha",
         avatar: state.avatar || "👩‍🎓",
-        activeTab: state.activeTab || "dashboard",
+        activePage: state.activePage || "dashboard",
         weeklyGoalHours: 20,
-        examName: "Final Board Exams",
+        examName: "Final Semester Exams",
         examDate: futureExam,
         dailyTakeaway:
-          "Completed CS stack & SQL queries today; need extra recall on Gauss Law and Aldehyde named reactions.",
+          "Completed Accountancy & Economics sessions today; need extra recall on low-confidence topics.",
         subjectTargets: {
-          Physics: 6,
-          Mathematics: 6,
-          Chemistry: 4,
+          Accountancy: 6,
+          Economics: 5,
+          Business: 5,
           "Computer Science": 4
         },
         sessions: [
           {
             id: "demo-1",
-            subject: "Physics",
-            topic: "Electrostatics & Gauss Law",
+            subject: "Accountancy",
+            topic: "Partnership & Trial Balance",
             duration: 60,
             confidence: 2,
             createdAt: now - 3 * day
           },
           {
             id: "demo-2",
-            subject: "Chemistry",
-            topic: "Aldehydes & Ketones",
+            subject: "Economics",
+            topic: "Demand & Market Equilibrium",
             duration: 45,
             confidence: 2,
             createdAt: now - 2 * day
           },
           {
             id: "demo-3",
-            subject: "Mathematics",
-            topic: "Vector Algebra & 3D Geometry",
+            subject: "Business",
+            topic: "Financial Management & Planning",
             duration: 90,
             confidence: 4,
             createdAt: now - 1 * day
@@ -1886,29 +1903,29 @@
           }
         ],
         syllabus: [
-          { id: "syl-1", subject: "Physics", chapter: "Electrostatics & Capacitance", done: true },
-          { id: "syl-2", subject: "Physics", chapter: "Current Electricity", done: false },
-          { id: "syl-3", subject: "Mathematics", chapter: "Vector Algebra & 3D Geometry", done: true },
-          { id: "syl-4", subject: "Chemistry", chapter: "Aldehydes, Ketones & Carboxylic Acids", done: false },
-          { id: "syl-5", subject: "Computer Science", chapter: "SQL Joins & Python Connectivity", done: true }
+          { id: "syl-1", subject: "Accountancy", chapter: "Accounting for Partnership", done: true },
+          { id: "syl-2", subject: "Accountancy", chapter: "Cash Flow Statement", done: false },
+          { id: "syl-3", subject: "Economics", chapter: "National Income & Macro", done: true },
+          { id: "syl-4", subject: "Business", chapter: "Marketing & Consumer Protection", done: false },
+          { id: "syl-5", subject: "Computer Science", chapter: "SQL Joins & Python Basics", done: true }
         ],
         doubts: [
           {
             id: "doubt-1",
-            subject: "Physics",
-            note: "Check sign convention in Gauss Law for spherical shells",
+            subject: "Accountancy",
+            note: "Check goodwill adjustment entry on admission of a partner",
             resolved: false
           },
           {
             id: "doubt-2",
-            subject: "Chemistry",
-            note: "Practice Aldol condensation vs Cannizzaro conditions",
+            subject: "Economics",
+            note: "Difference between GDP at market price and factor cost",
             resolved: false
           },
           {
             id: "doubt-3",
-            subject: "Mathematics",
-            note: "Shortest distance between two skew lines formula",
+            subject: "Business",
+            note: "Working capital cycle formula and key factors",
             resolved: true
           }
         ]
@@ -1926,7 +1943,8 @@
         state = {
           ...defaultState,
           studentName: state.studentName || "Syeda Madeeha",
-          avatar: state.avatar || "👩‍🎓"
+          avatar: state.avatar || "👩‍🎓",
+          activePage: state.activePage || "dashboard"
         };
         saveState();
         renderAll();
@@ -1934,7 +1952,7 @@
     });
 
     renderAll();
-    setActiveTab(state.activeTab);
+    setActivePage(state.activePage);
   </script>
 </body>
 </html>
