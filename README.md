@@ -22,6 +22,7 @@ Per the contest rules, here are all tools and libraries used to build this proje
 - **AI Tool:** Gemini (used for code generation, feature structuring, and documentation drafting)
 - **Frontend / Styling:** HTML5, Vanilla JavaScript, Tailwind CSS (via CDN)
 - **Data Visualization:** Chart.js (via CDN)
+- **Analytics:** Google Analytics 4 (`gtag.js`, Measurement ID: `G-Z8ZFVCZ9G7`) for visitor and engagement metrics[span_0](start_span)[span_0](end_span)
 - **Storage:** Browser `localStorage` (client-side only; no external database or backend)
 
 ## Privacy & Sample Data Note
@@ -36,5 +37,6 @@ Per the contest rules, here are all tools and libraries used to build this proje
 
 ## Live Demo & Submission Notes
 
-- **Live Link:** https://syedasubiya4541-droid.github.io/StudySprint-/
+- **Live Link:** https://syedasubiya4541-droid.github.io/StudySprint-/[span_1](start_span)[span_1](end_span)
 - **Demo Video:** Add your 2–3 minute Unlisted YouTube or public Google Drive video link here
+- **Author:** Syeda madeeha[span_2](start_span)[span_2](end_span)
